@@ -38,16 +38,20 @@ jobs:
           mvn spring-boot:run > /tmp/backend.log 2>&1 &
           echo $! > /tmp/backend.pid
 
+     
       - name: Wait for Backend
         run: |
           for i in {1..60}; do
-            if curl -s http://localhost:8080/api/orders/unknown | grep -q .; then
+            if curl -fsS http://localhost:8080/ > /dev/null; then
+              echo "Backend is ready!"
               exit 0
             fi
             sleep 2
           done
+          echo "Backend failed to respond"
           cat /tmp/backend.log
           exit 1
+
 
       - name: Run API Tests
         working-directory: e2e
